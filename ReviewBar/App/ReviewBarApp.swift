@@ -4,6 +4,10 @@ import SwiftUI
 struct ReviewBarApp: App {
     @State private var store = ReviewStore()
 
+    init() {
+        SnapshotExporter.runIfRequested()
+    }
+
     var body: some Scene {
         MenuBarExtra {
             PopoverView(store: store)
