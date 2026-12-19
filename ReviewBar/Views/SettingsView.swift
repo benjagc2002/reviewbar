@@ -134,6 +134,8 @@ struct SettingsView: View {
                     Toggle("Notify when app status changes", isOn: $store.notificationsEnabled)
 
                     Toggle("Show island on status change", isOn: $store.islandEnabled)
+
+                    Toggle("Show edge tab on the right screen edge", isOn: $store.showEdgeTab)
                 } header: {
                     Text("Polling & Notifications")
                 } footer: {

@@ -70,10 +70,19 @@ struct PopoverView: View {
             Spacer()
 
             if !store.items.isEmpty {
-                Text("\(store.items.count) \(store.items.count == 1 ? "app" : "apps")")
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(palette.tertiaryText)
-                    .monospacedDigit()
+                let summary = NubSummary.make(from: store.items.map(\.status))
+                HStack(spacing: 8) {
+                    DotBar(
+                        fraction: summary.fraction,
+                        color: palette.ringColor(for: .live),
+                        unlit: palette.ringTrack
+                    )
+                    Text(summary.valueText)
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(palette.secondaryText)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(summary.live) of \(summary.total) apps live")
             }
         }
         .padding(.horizontal, 14)
@@ -243,6 +252,14 @@ struct PopoverView: View {
             }
 
             Spacer()
+
+            FooterIconButton(
+                systemName: store.showEdgeTab ? "eye" : "eye.slash",
+                tooltip: store.showEdgeTab ? "Hide edge tab" : "Show edge tab",
+                palette: palette
+            ) {
+                store.showEdgeTab.toggle()
+            }
 
             FooterIconButton(
                 systemName: "arrow.clockwise",

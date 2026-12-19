@@ -52,9 +52,9 @@ enum ResolvedAppearance: Equatable, Sendable {
 
 /// Canonical neon hardware status colors shared by the Island and Popover rings.
 enum StatusColorPalette {
-    static let green = Color(red: 0x2B / 255.0, green: 0xE3 / 255.0, blue: 0x7A / 255.0)   // #2BE37A
+    static let green = Color(red: 0x30 / 255.0, green: 0xD1 / 255.0, blue: 0x58 / 255.0)   // #30D158
     static let yellow = Color(red: 0xFF / 255.0, green: 0xD6 / 255.0, blue: 0x0A / 255.0)  // #FFD60A
-    static let blue = Color(red: 0x5A / 255.0, green: 0xC8 / 255.0, blue: 0xFA / 255.0)    // #5AC8FA
+    static let blue = Color(red: 0x64 / 255.0, green: 0xD2 / 255.0, blue: 0xFF / 255.0)    // #64D2FF
     static let red = Color(red: 0xFF / 255.0, green: 0x45 / 255.0, blue: 0x3A / 255.0)     // #FF453A
     static let gray = Color(red: 0x8E / 255.0, green: 0x8E / 255.0, blue: 0x93 / 255.0)    // #8E8E93
 

@@ -5,16 +5,32 @@ struct AppIconView: View {
     let appName: String
     let image: NSImage?
     let size: CGFloat
+    let isCircle: Bool
 
-    init(appName: String, image: NSImage?, size: CGFloat = 34) {
+    init(appName: String, image: NSImage?, size: CGFloat = 34, isCircle: Bool = false) {
         self.appName = appName
         self.image = image
         self.size = size
+        self.isCircle = isCircle
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.23, style: .continuous)
+        icon
+            .frame(width: size, height: size)
+            .clipShape(isCircle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: size * 0.23, style: .continuous)))
+            .overlay(
+                Group {
+                    if isCircle {
+                        Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.5)
+                    } else {
+                        RoundedRectangle(cornerRadius: size * 0.23, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.14), lineWidth: 0.5)
+                    }
+                }
+            )
+    }
 
+    private var icon: some View {
         Group {
             if let image {
                 Image(nsImage: image)
@@ -23,22 +39,22 @@ struct AppIconView: View {
                     .aspectRatio(contentMode: .fill)
             } else {
                 ZStack {
-                    LinearGradient(
-                        colors: fallbackGradient(for: appName),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+                    if isCircle {
+                        // Dial language: no surface gradients; flat colour for the placeholder.
+                        fallbackGradient(for: appName)[0]
+                    } else {
+                        LinearGradient(
+                            colors: fallbackGradient(for: appName),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    }
                     Text(initial(for: appName))
                         .font(.system(size: size * 0.48, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white)
                 }
             }
         }
-        .frame(width: size, height: size)
-        .clipShape(shape)
-        .overlay(
-            shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 0.5)
-        )
     }
 
     private func initial(for name: String) -> String {

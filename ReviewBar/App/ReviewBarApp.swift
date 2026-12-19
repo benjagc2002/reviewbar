@@ -2,11 +2,17 @@ import SwiftUI
 
 @main
 struct ReviewBarApp: App {
-    @State private var store = ReviewStore(islandPresenter: IslandWindowController.shared)
+    @State private var store: ReviewStore
 
     init() {
         CredentialsImporter.runIfRequested()
         SnapshotExporter.runIfRequested()
+
+        let store = ReviewStore(islandPresenter: IslandWindowController.shared)
+        _store = State(initialValue: store)
+        Task { @MainActor in
+            EdgeNubController.shared.start(store: store)
+        }
 
         if DemoData.isDemoLaunch() && DemoData.isIslandDemoLaunch() {
             Task { @MainActor in

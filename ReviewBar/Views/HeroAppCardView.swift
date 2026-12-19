@@ -29,58 +29,42 @@ struct HeroAppCardView: View {
                     fraction: item.status.pipelineFraction,
                     color: ringColor,
                     trackColor: palette.ringTrack,
-                    size: 68,
-                    lineWidth: 5,
-                    glow: palette.isDarkSurface
+                    size: 66,
+                    lineWidth: 3,
+                    glow: false
                 ) {
-                    AppIconView(appName: item.name, image: iconImage, size: 42)
+                    AppIconView(appName: item.name, image: iconImage, size: 52, isCircle: true)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("LATEST CHANGE")
-                            .font(.system(size: 9.5, weight: .bold))
-                            .tracking(0.8)
-                            .foregroundStyle(palette.tertiaryText)
-
-                        Spacer(minLength: 4)
-
-                        if let since = RelativeTimeFormatter.sinceText(from: item.statusSinceDate, now: now) {
-                            Text(since)
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(palette.secondaryText)
-                                .monospacedDigit()
-                        }
-                    }
-
-                    HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(item.status.label)
-                            .font(.system(size: 22, weight: .bold))
+                            .font(.system(size: 20, weight: .semibold))
                             .tracking(-0.4)
-                            .foregroundStyle(palette.primaryText)
+                            .foregroundStyle(statusTextColor)
                             .lineLimit(1)
 
                         Text(item.status.stageReadout)
-                            .font(.system(size: 14.5, weight: .bold))
-                            .foregroundStyle(statusTextColor)
-                            .monospacedDigit()
+                            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(palette.secondaryText)
                     }
 
                     HStack(spacing: 5) {
                         Text(item.name)
                             .font(.system(size: 12.5, weight: .semibold))
-                            .foregroundStyle(palette.primaryText.opacity(0.88))
+                            .foregroundStyle(palette.primaryText)
                             .lineLimit(1)
-
-                        Text("·")
-                            .font(.system(size: 11.5))
-                            .foregroundStyle(palette.tertiaryText)
 
                         Text(item.versionString)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(palette.secondaryText)
-                            .monospacedDigit()
+                            .font(.system(size: 11.5, weight: .medium, design: .monospaced))
+                            .foregroundStyle(palette.tertiaryText)
                             .lineLimit(1)
+                    }
+
+                    if let since = RelativeTimeFormatter.sinceText(from: item.statusSinceDate, now: now) {
+                        Text(since)
+                            .font(.system(size: 11.5, weight: .medium, design: .monospaced))
+                            .foregroundStyle(palette.tertiaryText)
                     }
                 }
             }

@@ -38,6 +38,25 @@ enum SnapshotExporter {
             to: output.appendingPathComponent("island.png")
         )
 
+        let demoSummary = NubSummary.make(from: DemoData.items().map(\.status))
+        let flight = NubSummary.make(from: [.live, .live, .live, .inReview, .waiting])
+        let allLive = NubSummary.make(from: [.live, .live, .live, .live])
+        let variants: [(String, Bool, NubSummary)] = [
+            ("edge-nub-collapsed", false, flight),
+            ("edge-nub-collapsed-rejected", false, demoSummary),
+            ("edge-nub-open", true, flight),
+            ("edge-nub-open-rejected", true, demoSummary),
+            ("edge-nub-open-green", true, allLive)
+        ]
+        for (name, isOpen, summary) in variants {
+            render(
+                view: NubSnapshotCanvas(open: isOpen, summary: summary).environment(\.colorScheme, .dark).fixedSize(),
+                appearance: .darkAqua,
+                backgroundColor: .clear,
+                to: output.appendingPathComponent("\(name).png")
+            )
+        }
+
         exit(0)
     }
 
@@ -112,5 +131,24 @@ private struct IslandSnapshotCanvas: View {
         }
         .frame(width: 440, height: 172, alignment: .top)
         .clipped()
+    }
+}
+
+/// The nub on a stand-in wallpaper, right edge = screen edge.
+private struct NubSnapshotCanvas: View {
+    let open: Bool
+    let summary: NubSummary
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            LinearGradient(
+                colors: [Color(hex: 0x6A3550), Color(hex: 0x2B3F6E), Color(hex: 0x1D5560)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            EdgeNubBody(open: open ? 1 : 0, hovering: open, summary: summary, reduceMotion: true, liveGlass: false)
+                .frame(width: NubMetrics.windowSize.width, height: NubMetrics.windowSize.height)
+        }
+        .frame(width: 300, height: NubMetrics.windowSize.height)
     }
 }
