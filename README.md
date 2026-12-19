@@ -17,11 +17,10 @@ Built with Swift 6 and SwiftUI. No Electron, no background helper daemons, and z
 
 ## Screenshots
 
-<!-- Replace placeholders with captured screenshots from Demo Mode (`-demo YES -snapshot <dir>`) -->
 
 | Island | Dark | Glass | Light |
 | :---: | :---: | :---: | :---: |
-| *Screenshot placeholder (`island.png`)* | *Screenshot placeholder (`popover-dark-dark.png`)* | *Screenshot placeholder (`popover-glass-dark.png`)* | *Screenshot placeholder (`popover-light-light.png`)* |
+| ![Island](docs/island.png) | ![Dark](docs/popover-dark-dark.png) | ![Glass](docs/popover-glass-dark.png) | ![Light](docs/popover-light-light.png) |
 
 To preview the UI locally without connecting an App Store Connect account:
 

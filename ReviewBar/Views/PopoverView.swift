@@ -275,6 +275,8 @@ struct PopoverView: View {
 
     private func openSettingsWindow() {
         openWindow(id: "settings")
+        // User-initiated: bring the settings window forward.
+        NSApp.activate()
     }
 }
 

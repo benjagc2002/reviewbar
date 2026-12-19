@@ -166,16 +166,16 @@ enum RelativeTimeFormatter {
         let interval = max(0, now.timeIntervalSince(date))
 
         if interval < 60 {
-            return "since just now"
+            return "just now"
         } else if interval < 3600 {
             let minutes = Int(interval / 60)
-            return "since \(minutes)m ago"
+            return "\(minutes)m ago"
         } else if interval < 86_400 {
             let hours = Int(interval / 3600)
-            return "since \(hours)h ago"
+            return "\(hours)h ago"
         } else {
             let days = Int(interval / 86_400)
-            return "since \(days)d ago"
+            return "\(days)d ago"
         }
     }
 

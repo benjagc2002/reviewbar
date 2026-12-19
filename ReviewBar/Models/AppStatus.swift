@@ -68,14 +68,14 @@ enum ReviewStatus: String, CaseIterable, Codable, Sendable, Comparable {
         }
     }
 
-    /// Short numeric or symbolic stage readout displayed alongside status rings.
+    /// Pipeline step ("3/5") or "!" for rejected, displayed alongside status rings.
     var stageReadout: String {
         switch self {
-        case .draft: "15%"
-        case .waiting: "35%"
-        case .inReview: "70%"
-        case .ready: "90%"
-        case .live: "100%"
+        case .draft: "1/5"
+        case .waiting: "2/5"
+        case .inReview: "3/5"
+        case .ready: "4/5"
+        case .live: "5/5"
         case .rejected: "!"
         }
     }
