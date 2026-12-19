@@ -235,6 +235,7 @@ final class ReviewStore {
             items = result.enrichedItems
             lastUpdated = Date()
             errorMessage = nil
+            try? CompanionExport().write(result.enrichedItems)
 
             if notificationsEnabled && !result.events.isEmpty {
                 await notifier.notify(events: result.events)
