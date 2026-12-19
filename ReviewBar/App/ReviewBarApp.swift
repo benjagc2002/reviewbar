@@ -2,11 +2,22 @@ import SwiftUI
 
 @main
 struct ReviewBarApp: App {
-    @State private var store = ReviewStore()
+    @State private var store = ReviewStore(islandPresenter: IslandWindowController.shared)
 
     init() {
         CredentialsImporter.runIfRequested()
         SnapshotExporter.runIfRequested()
+
+        if DemoData.isDemoLaunch() && DemoData.isIslandDemoLaunch() {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(250))
+                IslandWindowController.shared.present(
+                    event: IslandEvent.demoApproved(),
+                    iconImage: nil,
+                    duration: IslandAutoDismissLogic.demoDuration
+                )
+            }
+        }
     }
 
     var body: some Scene {

@@ -132,6 +132,8 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
 
                     Toggle("Notify when app status changes", isOn: $store.notificationsEnabled)
+
+                    Toggle("Show island on status change", isOn: $store.islandEnabled)
                 } header: {
                     Text("Polling & Notifications")
                 } footer: {
@@ -157,7 +159,7 @@ struct SettingsView: View {
             }
             .formStyle(.grouped)
         }
-        .frame(width: 470, height: store.isDemoMode ? 530 : 492)
+        .frame(width: 470, height: store.isDemoMode ? 558 : 520)
         .onAppear {
             loadExistingCredentials()
         }

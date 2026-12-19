@@ -40,7 +40,7 @@ struct PopoverView: View {
 
                 footerView(palette: currentPalette, now: context.date)
             }
-            .frame(width: 348)
+            .frame(width: 364)
             .background(PanelBackgroundView(palette: currentPalette))
             .environment(\.colorScheme, currentPalette.preferredColorScheme)
         }
@@ -50,15 +50,16 @@ struct PopoverView: View {
     private func headerView(palette: ThemePalette) -> some View {
         HStack(spacing: 8) {
             Text("ReviewBar")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 13.5, weight: .bold))
+                .tracking(-0.2)
                 .foregroundStyle(palette.primaryText)
 
             if store.isDemoMode {
                 Text("DEMO")
                     .font(.system(size: 9.5, weight: .bold))
-                    .tracking(0.5)
+                    .tracking(0.6)
                     .foregroundStyle(palette.secondaryText)
-                    .padding(.horizontal, 5.5)
+                    .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(
                         Capsule(style: .continuous)
@@ -70,13 +71,13 @@ struct PopoverView: View {
 
             if !store.items.isEmpty {
                 Text("\(store.items.count) \(store.items.count == 1 ? "app" : "apps")")
-                    .font(.system(size: 11))
+                    .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(palette.tertiaryText)
                     .monospacedDigit()
             }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.vertical, 11)
     }
 
     @ViewBuilder
@@ -96,28 +97,47 @@ struct PopoverView: View {
         } else if store.items.isEmpty {
             emptyStateView(palette: palette)
         } else {
+            let hero = AppReviewSorter.mostRecentlyChanged(in: store.items)
+            let remaining = store.items.filter { $0.id != hero?.id }
+
             VStack(spacing: 0) {
                 if let error = store.errorMessage {
                     errorBanner(message: error, palette: palette)
                 }
 
-                ScrollView {
-                    LazyVStack(spacing: 2) {
-                        ForEach(store.items) { item in
-                            AppRowView(
-                                item: item,
-                                iconImage: store.iconImages[item.bundleID],
-                                palette: palette,
-                                now: now,
-                                isDemoMode: store.isDemoMode
-                            )
-                        }
-                    }
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 6)
+                if let hero {
+                    HeroAppCardView(
+                        item: hero,
+                        iconImage: store.iconImages[hero.bundleID],
+                        palette: palette,
+                        now: now,
+                        isDemoMode: store.isDemoMode
+                    )
+                    .padding(.horizontal, 12)
+                    .padding(.top, 12)
+                    .padding(.bottom, remaining.isEmpty ? 12 : 6)
                 }
-                .frame(maxHeight: 360)
-                .fixedSize(horizontal: false, vertical: store.items.count <= 6)
+
+                if !remaining.isEmpty {
+                    ScrollView {
+                        LazyVStack(spacing: 2) {
+                            ForEach(remaining) { item in
+                                AppRowView(
+                                    item: item,
+                                    iconImage: store.iconImages[item.bundleID],
+                                    palette: palette,
+                                    now: now,
+                                    isDemoMode: store.isDemoMode
+                                )
+                            }
+                        }
+                        .padding(.horizontal, 6)
+                        .padding(.top, 2)
+                        .padding(.bottom, 8)
+                    }
+                    .frame(maxHeight: 320)
+                    .fixedSize(horizontal: false, vertical: remaining.count <= 5)
+                }
             }
         }
     }
@@ -193,7 +213,7 @@ struct PopoverView: View {
         HStack(spacing: 6) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 11))
-                .foregroundStyle(palette.pillStyle(for: .rejected).text)
+                .foregroundStyle(palette.statusTextColor(for: .rejected))
 
             Text(message)
                 .font(.system(size: 11))
@@ -255,7 +275,6 @@ struct PopoverView: View {
 
     private func openSettingsWindow() {
         openWindow(id: "settings")
-        NSApp.activate()
     }
 }
 

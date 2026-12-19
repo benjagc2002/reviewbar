@@ -20,9 +20,9 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Codable, Sendable {
     var description: String {
         switch self {
         case .automatic: "Follows macOS light and dark appearance"
-        case .light: "Opaque light panel (#F6F6F7)"
-        case .dark: "Opaque graphite panel (#1F1F22)"
-        case .glass: "Translucent material with adaptive contrast"
+        case .light: "Crisp light panel with neon status rings"
+        case .dark: "Pure black hardware surface (#000000)"
+        case .glass: "Smoked black translucent glass"
         }
     }
 }
@@ -50,6 +50,25 @@ enum ResolvedAppearance: Equatable, Sendable {
     }
 }
 
+/// Canonical neon hardware status colors shared by the Island and Popover rings.
+enum StatusColorPalette {
+    static let green = Color(red: 0x2B / 255.0, green: 0xE3 / 255.0, blue: 0x7A / 255.0)   // #2BE37A
+    static let yellow = Color(red: 0xFF / 255.0, green: 0xD6 / 255.0, blue: 0x0A / 255.0)  // #FFD60A
+    static let blue = Color(red: 0x5A / 255.0, green: 0xC8 / 255.0, blue: 0xFA / 255.0)    // #5AC8FA
+    static let red = Color(red: 0xFF / 255.0, green: 0x45 / 255.0, blue: 0x3A / 255.0)     // #FF453A
+    static let gray = Color(red: 0x8E / 255.0, green: 0x8E / 255.0, blue: 0x93 / 255.0)    // #8E8E93
+
+    static func ringColor(for status: ReviewStatus) -> Color {
+        switch status {
+        case .ready, .live: green
+        case .inReview: yellow
+        case .waiting: blue
+        case .rejected: red
+        case .draft: gray
+        }
+    }
+}
+
 struct PillStyle: Sendable {
     let text: Color
     let background: Color
@@ -67,28 +86,30 @@ struct ThemePalette: Sendable {
         }
     }
 
+    var isDarkSurface: Bool {
+        resolved != .light
+    }
+
     var opaqueBackground: Color {
         switch resolved {
         case .light:
-            Color(red: 0xF6 / 255.0, green: 0xF6 / 255.0, blue: 0xF7 / 255.0)
+            Color(red: 0xF5 / 255.0, green: 0xF5 / 255.0, blue: 0xF7 / 255.0)
         case .dark:
-            Color(red: 0x1F / 255.0, green: 0x1F / 255.0, blue: 0x22 / 255.0)
+            Color.black
         case .glass:
             Color.clear
         }
     }
 
     var glassTintOpacity: Double {
-        increaseContrast ? 0.44 : 0.28
+        increaseContrast ? 0.72 : 0.58
     }
 
     var primaryText: Color {
         switch resolved {
         case .light:
-            Color(red: 0x14 / 255.0, green: 0x14 / 255.0, blue: 0x16 / 255.0)
-        case .dark:
-            Color(red: 0xF5 / 255.0, green: 0xF5 / 255.0, blue: 0xF7 / 255.0)
-        case .glass:
+            Color(red: 0x0B / 255.0, green: 0x0B / 255.0, blue: 0x0D / 255.0)
+        case .dark, .glass:
             Color.white
         }
     }
@@ -96,22 +117,22 @@ struct ThemePalette: Sendable {
     var secondaryText: Color {
         switch resolved {
         case .light:
-            Color(red: 0x5A / 255.0, green: 0x5A / 255.0, blue: 0x62 / 255.0)
+            Color(red: 0x52 / 255.0, green: 0x52 / 255.0, blue: 0x5A / 255.0)
         case .dark:
-            Color(red: 0xA1 / 255.0, green: 0xA1 / 255.0, blue: 0xAA / 255.0)
+            Color.white.opacity(increaseContrast ? 0.72 : 0.56)
         case .glass:
-            Color.white.opacity(increaseContrast ? 0.88 : 0.74)
+            Color.white.opacity(increaseContrast ? 0.80 : 0.66)
         }
     }
 
     var tertiaryText: Color {
         switch resolved {
         case .light:
-            Color(red: 0x76 / 255.0, green: 0x76 / 255.0, blue: 0x80 / 255.0)
+            Color(red: 0x74 / 255.0, green: 0x74 / 255.0, blue: 0x7E / 255.0)
         case .dark:
-            Color(red: 0x7E / 255.0, green: 0x7E / 255.0, blue: 0x88 / 255.0)
+            Color.white.opacity(increaseContrast ? 0.56 : 0.40)
         case .glass:
-            Color.white.opacity(increaseContrast ? 0.78 : 0.60)
+            Color.white.opacity(increaseContrast ? 0.66 : 0.50)
         }
     }
 
@@ -120,9 +141,42 @@ struct ThemePalette: Sendable {
         case .light:
             Color.black.opacity(0.08)
         case .dark:
-            Color.white.opacity(0.08)
+            Color.white.opacity(0.10)
         case .glass:
             Color.white.opacity(0.14)
+        }
+    }
+
+    var heroCardBackground: Color {
+        switch resolved {
+        case .light:
+            Color.white
+        case .dark:
+            Color(red: 0x10 / 255.0, green: 0x10 / 255.0, blue: 0x12 / 255.0)
+        case .glass:
+            Color.black.opacity(increaseContrast ? 0.54 : 0.42)
+        }
+    }
+
+    var heroCardBorder: Color {
+        switch resolved {
+        case .light:
+            Color.black.opacity(0.07)
+        case .dark:
+            Color.white.opacity(0.10)
+        case .glass:
+            Color.white.opacity(0.15)
+        }
+    }
+
+    var ringTrack: Color {
+        switch resolved {
+        case .light:
+            Color.black.opacity(0.10)
+        case .dark:
+            Color(red: 0x22 / 255.0, green: 0x22 / 255.0, blue: 0x25 / 255.0)
+        case .glass:
+            Color.white.opacity(0.16)
         }
     }
 
@@ -131,144 +185,69 @@ struct ThemePalette: Sendable {
         case .light:
             Color.black.opacity(0.045)
         case .dark:
-            Color.white.opacity(0.06)
+            Color.white.opacity(0.08)
         case .glass:
-            Color.white.opacity(0.11)
+            Color.white.opacity(0.12)
         }
     }
 
     var bannerBackground: Color {
         switch resolved {
         case .light:
-            Color.black.opacity(0.04)
+            Color.black.opacity(0.05)
         case .dark:
-            Color.white.opacity(0.06)
+            Color.white.opacity(0.09)
         case .glass:
-            Color.black.opacity(0.24)
+            Color.black.opacity(0.34)
+        }
+    }
+
+    func ringColor(for status: ReviewStatus) -> Color {
+        StatusColorPalette.ringColor(for: status)
+    }
+
+    func statusTextColor(for status: ReviewStatus) -> Color {
+        switch resolved {
+        case .light:
+            switch status {
+            case .ready, .live:
+                Color(red: 0x0F / 255.0, green: 0x8A / 255.0, blue: 0x44 / 255.0)
+            case .inReview:
+                Color(red: 0x9C / 255.0, green: 0x6F / 255.0, blue: 0x00 / 255.0)
+            case .waiting:
+                Color(red: 0x0A / 255.0, green: 0x76 / 255.0, blue: 0xC2 / 255.0)
+            case .rejected:
+                Color(red: 0xD6 / 255.0, green: 0x24 / 255.0, blue: 0x1D / 255.0)
+            case .draft:
+                Color(red: 0x5C / 255.0, green: 0x5C / 255.0, blue: 0x64 / 255.0)
+            }
+        case .dark, .glass:
+            StatusColorPalette.ringColor(for: status)
         }
     }
 
     func pillStyle(for status: ReviewStatus) -> PillStyle {
+        let accent = ringColor(for: status)
+        let textColor = statusTextColor(for: status)
         switch resolved {
         case .light:
-            switch status {
-            case .inReview:
-                return PillStyle(
-                    text: Color(red: 0.04, green: 0.36, blue: 0.82),
-                    background: Color(red: 0.08, green: 0.46, blue: 0.96).opacity(0.13),
-                    border: Color(red: 0.08, green: 0.46, blue: 0.96).opacity(0.22)
-                )
-            case .waiting:
-                return PillStyle(
-                    text: Color(red: 0.58, green: 0.36, blue: 0.00),
-                    background: Color(red: 0.95, green: 0.69, blue: 0.05).opacity(0.18),
-                    border: Color(red: 0.84, green: 0.56, blue: 0.00).opacity(0.26)
-                )
-            case .ready:
-                return PillStyle(
-                    text: Color(red: 0.09, green: 0.48, blue: 0.21),
-                    background: Color(red: 0.16, green: 0.68, blue: 0.32).opacity(0.14),
-                    border: Color(red: 0.16, green: 0.68, blue: 0.32).opacity(0.24)
-                )
-            case .rejected:
-                return PillStyle(
-                    text: Color(red: 0.74, green: 0.11, blue: 0.14),
-                    background: Color(red: 0.90, green: 0.18, blue: 0.20).opacity(0.13),
-                    border: Color(red: 0.90, green: 0.18, blue: 0.20).opacity(0.24)
-                )
-            case .draft:
-                return PillStyle(
-                    text: Color(red: 0.34, green: 0.35, blue: 0.44),
-                    background: Color(red: 0.42, green: 0.44, blue: 0.54).opacity(0.13),
-                    border: Color(red: 0.42, green: 0.44, blue: 0.54).opacity(0.20)
-                )
-            case .live:
-                return PillStyle(
-                    text: Color(red: 0.36, green: 0.36, blue: 0.40),
-                    background: Color.black.opacity(0.065),
-                    border: Color.black.opacity(0.10)
-                )
-            }
-
+            return PillStyle(
+                text: textColor,
+                background: accent.opacity(0.14),
+                border: accent.opacity(0.28)
+            )
         case .dark:
-            switch status {
-            case .inReview:
-                return PillStyle(
-                    text: Color(red: 0.48, green: 0.76, blue: 1.00),
-                    background: Color(red: 0.20, green: 0.55, blue: 1.00).opacity(0.20),
-                    border: Color(red: 0.36, green: 0.68, blue: 1.00).opacity(0.28)
-                )
-            case .waiting:
-                return PillStyle(
-                    text: Color(red: 1.00, green: 0.84, blue: 0.34),
-                    background: Color(red: 0.98, green: 0.74, blue: 0.10).opacity(0.18),
-                    border: Color(red: 1.00, green: 0.80, blue: 0.22).opacity(0.28)
-                )
-            case .ready:
-                return PillStyle(
-                    text: Color(red: 0.42, green: 0.88, blue: 0.54),
-                    background: Color(red: 0.18, green: 0.76, blue: 0.36).opacity(0.19),
-                    border: Color(red: 0.32, green: 0.84, blue: 0.46).opacity(0.28)
-                )
-            case .rejected:
-                return PillStyle(
-                    text: Color(red: 1.00, green: 0.52, blue: 0.52),
-                    background: Color(red: 0.96, green: 0.26, blue: 0.26).opacity(0.20),
-                    border: Color(red: 1.00, green: 0.40, blue: 0.40).opacity(0.30)
-                )
-            case .draft:
-                return PillStyle(
-                    text: Color(red: 0.76, green: 0.77, blue: 0.86),
-                    background: Color.white.opacity(0.10),
-                    border: Color.white.opacity(0.16)
-                )
-            case .live:
-                return PillStyle(
-                    text: Color(red: 0.70, green: 0.70, blue: 0.75),
-                    background: Color.white.opacity(0.08),
-                    border: Color.white.opacity(0.12)
-                )
-            }
-
+            return PillStyle(
+                text: textColor,
+                background: accent.opacity(0.16),
+                border: accent.opacity(0.30)
+            )
         case .glass:
-            switch status {
-            case .inReview:
-                return PillStyle(
-                    text: Color(red: 0.66, green: 0.86, blue: 1.00),
-                    background: Color(red: 0.14, green: 0.48, blue: 0.96).opacity(0.34),
-                    border: Color(red: 0.52, green: 0.78, blue: 1.00).opacity(0.42)
-                )
-            case .waiting:
-                return PillStyle(
-                    text: Color(red: 1.00, green: 0.90, blue: 0.48),
-                    background: Color(red: 0.88, green: 0.62, blue: 0.04).opacity(0.34),
-                    border: Color(red: 1.00, green: 0.84, blue: 0.32).opacity(0.42)
-                )
-            case .ready:
-                return PillStyle(
-                    text: Color(red: 0.58, green: 0.96, blue: 0.68),
-                    background: Color(red: 0.12, green: 0.66, blue: 0.28).opacity(0.34),
-                    border: Color(red: 0.46, green: 0.90, blue: 0.58).opacity(0.42)
-                )
-            case .rejected:
-                return PillStyle(
-                    text: Color(red: 1.00, green: 0.66, blue: 0.66),
-                    background: Color(red: 0.88, green: 0.18, blue: 0.20).opacity(0.36),
-                    border: Color(red: 1.00, green: 0.50, blue: 0.50).opacity(0.44)
-                )
-            case .draft:
-                return PillStyle(
-                    text: Color.white.opacity(0.90),
-                    background: Color.white.opacity(0.16),
-                    border: Color.white.opacity(0.24)
-                )
-            case .live:
-                return PillStyle(
-                    text: Color.white.opacity(0.84),
-                    background: Color.white.opacity(0.14),
-                    border: Color.white.opacity(0.22)
-                )
-            }
+            return PillStyle(
+                text: textColor,
+                background: accent.opacity(0.24),
+                border: accent.opacity(0.40)
+            )
         }
     }
 }

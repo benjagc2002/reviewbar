@@ -38,6 +38,59 @@ enum ReviewStatus: String, CaseIterable, Codable, Sendable, Comparable {
         }
     }
 
+    /// Concise status headline used inside the notch island and hero summary.
+    var islandHeadline: String {
+        switch self {
+        case .ready: "Approved · Ready to release"
+        case .waiting: "Waiting for Review"
+        case .inReview: "In Review"
+        case .live: "Ready for Sale"
+        case .rejected: "Rejected"
+        case .draft: "Prepare for Submission"
+        }
+    }
+
+    /// Progress fraction along the App Store review pipeline (0.0...1.0).
+    /// - prepare (.draft): 0.15
+    /// - waiting (.waiting): 0.35
+    /// - in review (.inReview): 0.70
+    /// - pending release (.ready): 0.90
+    /// - ready for sale (.live): 1.00
+    /// - rejected (.rejected): 1.00 (full red ring)
+    var pipelineFraction: Double {
+        switch self {
+        case .draft: 0.15
+        case .waiting: 0.35
+        case .inReview: 0.7
+        case .ready: 0.9
+        case .live: 1.0
+        case .rejected: 1.0
+        }
+    }
+
+    /// Short numeric or symbolic stage readout displayed alongside status rings.
+    var stageReadout: String {
+        switch self {
+        case .draft: "15%"
+        case .waiting: "35%"
+        case .inReview: "70%"
+        case .ready: "90%"
+        case .live: "100%"
+        case .rejected: "!"
+        }
+    }
+
+    /// SF Symbol rendered inside the island's animated status ring.
+    var ringSymbolName: String {
+        switch self {
+        case .ready, .live: "checkmark"
+        case .rejected: "exclamationmark"
+        case .inReview: "eye"
+        case .waiting: "clock"
+        case .draft: "pencil"
+        }
+    }
+
     var isInFlight: Bool {
         self != .live
     }

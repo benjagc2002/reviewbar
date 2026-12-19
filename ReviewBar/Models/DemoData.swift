@@ -18,6 +18,32 @@ enum DemoData {
         return false
     }
 
+    static func isIslandDemoLaunch(
+        arguments: [String] = CommandLine.arguments,
+        defaults: UserDefaults = .standard
+    ) -> Bool {
+        if defaults.bool(forKey: "island") {
+            return true
+        }
+        return arguments.contains("-island") || arguments.contains("--island")
+    }
+
+    static func approvedIslandItem(referenceDate: Date = Date()) -> AppReviewItem {
+        AppReviewItem(
+            id: "demo-tallies",
+            name: "Tallies",
+            bundleID: "com.example.tallies",
+            versionString: "1.1",
+            rawState: "PENDING_DEVELOPER_RELEASE",
+            status: .ready,
+            platform: "IOS",
+            releaseType: "MANUAL",
+            statusSinceDate: referenceDate,
+            hasLiveVersion: false,
+            iconURL: nil
+        )
+    }
+
     static func items(referenceDate: Date = Date()) -> [AppReviewItem] {
         let rawItems = [
             AppReviewItem(

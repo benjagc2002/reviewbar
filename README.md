@@ -8,23 +8,32 @@ Built with Swift 6 and SwiftUI. No Electron, no background helper daemons, and z
 
 - **Menu bar status at a glance** — displays an SF Symbol and compact status text (e.g. `1 in review`, `Waiting`, `1 rejected`), or stays quiet with just an icon when everything is live.
 - **Smart version selection & sorting** — surfaces any in-flight version first (`Rejected` → `In Review` → `Waiting` → `Ready` → `Draft` → `Live`), with relative `"since X"` timestamps.
-- **Native macOS notifications** — polls every 10 minutes (configurable to 5, 10, or 30 minutes) and on wake, notifying you via `UNUserNotificationCenter` when an app changes state.
-- **Four appearance modes** — Automatic (follows macOS light/dark), Light (`#F6F6F7`), Dark (`#1F1F22`), and Glass (translucent behind-window material that respects *Reduce transparency*).
+- **Notch status island** — when an app changes state, a pure-black hardware island with concave top fillets drops from the top screen edge without stealing focus, showing an animated neon status ring, app icon, and a direct button to open App Store Connect.
+- **Neon status rings & hero card** — every app displays a pipeline progress ring around its icon (`Draft 15%` → `Waiting 35%` → `In Review 70%` → `Ready 90%` → `Live 100%`, or full red for `Rejected`), with a hero card highlighting the most recently changed app.
+- **Native macOS notifications** — polls every 10 minutes (configurable to 5, 10, or 30 minutes) and on wake, notifying you via `UNUserNotificationCenter` and/or the notch island when an app changes state.
+- **Four appearance modes** — Automatic (follows macOS light/dark), Light (`#F5F5F7`), Dark (pure black `#000000`), and Glass (smoked black translucent material that respects *Reduce transparency*).
 - **App icons** — automatically fetches icons for live apps via the iTunes Lookup API, with a colored initial badge for unreleased apps.
 - **Demo mode** — launch with `-demo YES` for offline screenshots and UI previews with sample apps.
 
 ## Screenshots
 
-<!-- Replace placeholders with captured screenshots from Demo Mode -->
+<!-- Replace placeholders with captured screenshots from Demo Mode (`-demo YES -snapshot <dir>`) -->
 
-| Light | Dark | Glass |
-| :---: | :---: | :---: |
-| *Screenshot placeholder (Light)* | *Screenshot placeholder (Dark)* | *Screenshot placeholder (Glass)* |
+| Island | Dark | Glass | Light |
+| :---: | :---: | :---: | :---: |
+| *Screenshot placeholder (`island.png`)* | *Screenshot placeholder (`popover-dark-dark.png`)* | *Screenshot placeholder (`popover-glass-dark.png`)* | *Screenshot placeholder (`popover-light-light.png`)* |
 
 To preview the UI locally without connecting an App Store Connect account:
 
 ```bash
 open -a /path/to/ReviewBar.app --args -demo YES
+```
+
+To preview the live notch island for 10 seconds with demo data, or export PNG snapshots:
+
+```bash
+open -a /path/to/ReviewBar.app --args -demo YES -island
+/path/to/ReviewBar.app/Contents/MacOS/ReviewBar -demo YES -snapshot /tmp/rb-snap
 ```
 
 ## Install (Build from Source)

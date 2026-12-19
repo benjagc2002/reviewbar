@@ -83,6 +83,22 @@ enum AppReviewSorter {
             return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
         }
     }
+
+    /// Picks the most recently changed app for the popover hero block.
+    /// Falls back to urgency order and name when timestamps match or are missing.
+    static func mostRecentlyChanged(in items: [AppReviewItem]) -> AppReviewItem? {
+        items.min { lhs, rhs in
+            let lhsDate = lhs.statusSinceDate ?? .distantPast
+            let rhsDate = rhs.statusSinceDate ?? .distantPast
+            if lhsDate != rhsDate {
+                return lhsDate > rhsDate
+            }
+            if lhs.status != rhs.status {
+                return lhs.status < rhs.status
+            }
+            return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+        }
+    }
 }
 
 struct MenuBarSummary: Equatable, Sendable {
@@ -127,6 +143,24 @@ struct MenuBarSummary: Equatable, Sendable {
 }
 
 enum RelativeTimeFormatter {
+    static func compactElapsed(from date: Date?, now: Date = Date()) -> String? {
+        guard let date else { return nil }
+        let interval = max(0, now.timeIntervalSince(date))
+
+        if interval < 60 {
+            return "just now"
+        } else if interval < 3600 {
+            let minutes = Int(interval / 60)
+            return "\(minutes)m"
+        } else if interval < 86_400 {
+            let hours = Int(interval / 3600)
+            return "\(hours)h"
+        } else {
+            let days = Int(interval / 86_400)
+            return "\(days)d"
+        }
+    }
+
     static func sinceText(from date: Date?, now: Date = Date()) -> String? {
         guard let date else { return nil }
         let interval = max(0, now.timeIntervalSince(date))

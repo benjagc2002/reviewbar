@@ -145,6 +145,44 @@ final class AppStatusTests: XCTestCase {
         )
     }
 
+    func testPipelineStageToFractionMapping() {
+        XCTAssertEqual(ReviewStatus.draft.pipelineFraction, 0.15, accuracy: 0.0001)
+        XCTAssertEqual(ReviewStatus.waiting.pipelineFraction, 0.35, accuracy: 0.0001)
+        XCTAssertEqual(ReviewStatus.inReview.pipelineFraction, 0.70, accuracy: 0.0001)
+        XCTAssertEqual(ReviewStatus.ready.pipelineFraction, 0.90, accuracy: 0.0001)
+        XCTAssertEqual(ReviewStatus.live.pipelineFraction, 1.00, accuracy: 0.0001)
+        XCTAssertEqual(ReviewStatus.rejected.pipelineFraction, 1.00, accuracy: 0.0001)
+
+        let rawExpectations: [(String, Double)] = [
+            ("PREPARE_FOR_SUBMISSION", 0.15),
+            ("WAITING_FOR_REVIEW", 0.35),
+            ("IN_REVIEW", 0.70),
+            ("PENDING_DEVELOPER_RELEASE", 0.90),
+            ("PENDING_APPLE_RELEASE", 0.90),
+            ("READY_FOR_SALE", 1.00),
+            ("REJECTED", 1.00),
+            ("METADATA_REJECTED", 1.00)
+        ]
+
+        for (rawState, expectedFraction) in rawExpectations {
+            let status = ReviewStatus.from(appStoreState: rawState)
+            XCTAssertNotNil(status, "Expected status for \(rawState)")
+            XCTAssertEqual(status?.pipelineFraction ?? -1, expectedFraction, accuracy: 0.0001, "Unexpected fraction for \(rawState)")
+        }
+    }
+
+    func testMostRecentlyChangedSelectsNewestTimestampForHero() {
+        let now = Date(timeIntervalSince1970: 1_750_000_000)
+        let items = [
+            makeItem(id: "a", name: "OldRejected", status: .rejected, rawState: "REJECTED", since: now.addingTimeInterval(-3600)),
+            makeItem(id: "b", name: "RecentReady", status: .ready, rawState: "PENDING_DEVELOPER_RELEASE", since: now.addingTimeInterval(-120)),
+            makeItem(id: "c", name: "MidWaiting", status: .waiting, rawState: "WAITING_FOR_REVIEW", since: now.addingTimeInterval(-600))
+        ]
+
+        let hero = AppReviewSorter.mostRecentlyChanged(in: items)
+        XCTAssertEqual(hero?.id, "b")
+    }
+
     func testDemoDataContainsExpectedFourSortedApps() {
         let demoItems = DemoData.items(referenceDate: Date())
         XCTAssertEqual(demoItems.map(\.name), ["Orbit Notes", "Lumen", "Fjord", "Tallies"])

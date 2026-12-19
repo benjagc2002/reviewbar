@@ -24,6 +24,7 @@ final class ReviewStore {
         static let appearanceMode = "reviewbar.appearanceMode"
         static let pollIntervalMinutes = "reviewbar.pollIntervalMinutes"
         static let notificationsEnabled = "reviewbar.notificationsEnabled"
+        static let islandEnabled = "reviewbar.islandEnabled"
     }
 
     private let keychain: any CredentialsStoring
@@ -31,6 +32,7 @@ final class ReviewStore {
     private let iconFetcher: IconFetcher
     private let statePersistence: StatePersistence
     private let notifier: any StatusNotifying
+    private let islandPresenter: (any IslandPresenting)?
     private let defaults: UserDefaults
 
     private var pollingTask: Task<Void, Never>?
@@ -72,6 +74,12 @@ final class ReviewStore {
         }
     }
 
+    var islandEnabled: Bool {
+        didSet {
+            defaults.set(islandEnabled, forKey: DefaultsKey.islandEnabled)
+        }
+    }
+
     var menuBarSummary: MenuBarSummary {
         MenuBarSummary.make(from: items)
     }
@@ -82,6 +90,7 @@ final class ReviewStore {
         iconFetcher: IconFetcher = IconFetcher(),
         statePersistence: StatePersistence = StatePersistence(),
         notifier: any StatusNotifying = UserNotificationService(),
+        islandPresenter: (any IslandPresenting)? = nil,
         defaults: UserDefaults = .standard,
         isDemoMode: Bool = DemoData.isDemoLaunch()
     ) {
@@ -90,6 +99,7 @@ final class ReviewStore {
         self.iconFetcher = iconFetcher
         self.statePersistence = statePersistence
         self.notifier = notifier
+        self.islandPresenter = islandPresenter
         self.defaults = defaults
         self.isDemoMode = isDemoMode
 
@@ -104,6 +114,12 @@ final class ReviewStore {
             self.notificationsEnabled = defaults.bool(forKey: DefaultsKey.notificationsEnabled)
         } else {
             self.notificationsEnabled = true
+        }
+
+        if defaults.object(forKey: DefaultsKey.islandEnabled) != nil {
+            self.islandEnabled = defaults.bool(forKey: DefaultsKey.islandEnabled)
+        } else {
+            self.islandEnabled = true
         }
 
         if isDemoMode {
@@ -224,6 +240,22 @@ final class ReviewStore {
                 await notifier.notify(events: result.events)
             }
 
+            if islandEnabled && !result.events.isEmpty {
+                let itemsByID = Dictionary(uniqueKeysWithValues: result.enrichedItems.map { ($0.id, $0) })
+                let islandEvents = result.events.map { event in
+                    IslandEvent.from(
+                        statusChange: event,
+                        item: itemsByID[event.appID],
+                        isDemoMode: isDemoMode
+                    )
+                }
+                islandPresenter?.present(
+                    events: islandEvents,
+                    iconImages: iconImages,
+                    duration: IslandAutoDismissLogic.defaultDuration
+                )
+            }
+
             fetchIconsForLiveApps(result.enrichedItems)
         } catch {
             Self.logger.error("Refresh failed: \(error.localizedDescription, privacy: .public)")
@@ -298,6 +330,7 @@ final class ReviewStore {
                 }
                 guard let self, !Task.isCancelled else { return }
                 self.iconImages[item.bundleID] = image
+                self.islandPresenter?.updateIcons(self.iconImages)
             }
         }
     }
