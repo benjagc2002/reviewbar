@@ -1,7 +1,7 @@
 import Foundation
 
 /// Writes a small, non-secret summary of the latest review states to
-/// `~/Library/Application Support/ReviewBar/status.json` for companion tools (e.g. Dial).
+/// `~/Library/Application Support/ReviewBar/status.json` for companion tools (widgets, scripts, other menu-bar apps).
 /// Only app names, version strings and status labels: no credentials, no App Store Connect IDs.
 struct CompanionExport: Sendable {
     struct App: Codable, Equatable, Sendable {

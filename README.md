@@ -9,13 +9,24 @@ Built with Swift 6 and SwiftUI. No Electron, no background helper daemons, and z
 - **Menu bar status at a glance** — displays an SF Symbol and compact status text (e.g. `1 in review`, `Waiting`, `1 rejected`), or stays quiet with just an icon when everything is live.
 - **Smart version selection & sorting** — surfaces any in-flight version first (`Rejected` → `In Review` → `Waiting` → `Ready` → `Draft` → `Live`), with relative `"since X"` timestamps.
 - **Notch status island** — when an app changes state, a pure-black hardware island with concave top fillets drops from the top screen edge without stealing focus, showing an animated neon status ring, app icon, and a direct button to open App Store Connect.
-- **Neon status rings & hero card** — every app displays a pipeline progress ring around its icon (`Draft 15%` → `Waiting 35%` → `In Review 70%` → `Ready 90%` → `Live 100%`, or full red for `Rejected`), with a hero card highlighting the most recently changed app.
+- **Lives at the screen edge** — optionally hides in the notch, a corner or an edge and springs open on hover with every in-flight app on a road to the store; never takes focus, adapts to Macs with and without a notch, and warns you about Hot Corners or an auto-hiding Dock in the same spot.
+- **Road to the store** — the popover opens on a track from *Submitted* to *On sale* with one dot per in-flight app, colored by state, plus a red card with **View reason** and **Open App Store Connect** when something is rejected.
 - **Native macOS notifications** — polls every 10 minutes (configurable to 5, 10, or 30 minutes) and on wake, notifying you via `UNUserNotificationCenter` and/or the notch island when an app changes state.
 - **Four appearance modes** — Automatic (follows macOS light/dark), Light (`#F5F5F7`), Dark (pure black `#000000`), and Glass (smoked black translucent material that respects *Reduce transparency*).
 - **App icons** — automatically fetches icons for live apps via the iTunes Lookup API, with a colored initial badge for unreleased apps.
 - **Demo mode** — launch with `-demo YES` for offline screenshots and UI previews with sample apps.
 
 ## Screenshots
+
+### Lives at the screen edge
+
+ReviewBar can also live hidden in the notch (the default), a screen corner or a screen edge, and drop open when you point at it: every in-flight app on a track from *Sent* to *On sale*. It never takes focus, steps aside for full-screen apps, and turns its collapsed hint red when an app is rejected. On Macs without a notch it draws a notch-shaped pill instead. Pick the spot, size and display in **Settings → Live at the edge**.
+
+| Notch, open | Settings |
+| :---: | :---: |
+| <img src="docs/edge-notch.png" width="440" alt="ReviewBar open under the notch"> | <img src="docs/edge-settings.png" width="300" alt="Edge settings"> |
+
+### Menu bar popover
 
 
 | Island | Dark | Glass | Light |

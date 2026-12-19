@@ -98,8 +98,8 @@ enum SnapshotExporter {
             ("notch", EdgeConfiguration(), []),
             ("corner-warnings", EdgeConfiguration(placement: .bottomLeft, size: .large, display: .named("Studio Display")),
              [.hotCorner(.bottomLeft), .dockAutohide(.bottom)]),
-            ("edge-dial", EdgeConfiguration(placement: .right(position: 0.5), size: .small, display: .pointer),
-             [.dialOccupies]),
+            ("edge-reserved", EdgeConfiguration(placement: .right(position: 0.5), size: .small, display: .pointer),
+             [.spotReserved]),
         ]
     }
 

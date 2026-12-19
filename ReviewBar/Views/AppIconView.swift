@@ -40,7 +40,7 @@ struct AppIconView: View {
             } else {
                 ZStack {
                     if isCircle {
-                        // Dial language: no surface gradients; flat colour for the placeholder.
+                        // No surface gradients; flat colour for the placeholder.
                         fallbackGradient(for: appName)[0]
                     } else {
                         LinearGradient(

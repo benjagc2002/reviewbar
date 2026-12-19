@@ -310,42 +310,43 @@ final class EdgeKitTests: XCTestCase {
     func testWarnings() {
         let system = EdgeSystemInfo(dock: EdgeDock(side: .bottom, autohide: true),
                                     hotCorners: EdgeHotCorners(active: [.bottomLeft]))
-        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .bottomLeft), system: system, dialRunning: false),
+        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .bottomLeft), system: system, spotClaimed: false),
                        [.hotCorner(.bottomLeft), .dockAutohide(.bottom)])
-        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .topLeft), system: system, dialRunning: false), [])
-        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .left(position: 0.5)), system: system, dialRunning: false), [])
-        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .bottom(position: 0.5)), system: system, dialRunning: false),
+        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .topLeft), system: system, spotClaimed: false), [])
+        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .left(position: 0.5)), system: system, spotClaimed: false), [])
+        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .bottom(position: 0.5)), system: system, spotClaimed: false),
                        [.dockAutohide(.bottom)])
-        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .right(position: 0.5)), system: EdgeSystemInfo(), dialRunning: true),
-                       [.dialOccupies])
-        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .notch), system: EdgeSystemInfo(), dialRunning: true), [])
+        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .right(position: 0.5)), system: EdgeSystemInfo(), spotClaimed: true),
+                       [.spotReserved])
+        XCTAssertEqual(EdgeWarning.warnings(for: EdgeConfiguration(placement: .notch), system: EdgeSystemInfo(), spotClaimed: true), [])
     }
 
-    // MARK: Dial, full screen, visibility, displays
+    // MARK: Reserved spot, full screen, visibility, displays
 
-    func testDialSpotRule() {
-        XCTAssertTrue(EdgeDialCompanion.occupies(.right(position: 0.35)))
-        XCTAssertTrue(EdgeDialCompanion.occupies(.right(position: 0.5)))
-        XCTAssertTrue(EdgeDialCompanion.occupies(.right(position: 0.65)))
-        XCTAssertFalse(EdgeDialCompanion.occupies(.right(position: 0.34)))
-        XCTAssertFalse(EdgeDialCompanion.occupies(.right(position: 0.66)))
-        XCTAssertFalse(EdgeDialCompanion.occupies(.left(position: 0.5)))
-        XCTAssertFalse(EdgeDialCompanion.occupies(.notch))
-        XCTAssertTrue(EdgeDialCompanion.hides(.right(position: 0.5), dialRunning: true))
-        XCTAssertFalse(EdgeDialCompanion.hides(.right(position: 0.5), dialRunning: false))
-        XCTAssertFalse(EdgeDialCompanion.hides(.right(position: 0.1), dialRunning: true))
-        XCTAssertTrue(EdgeDialCompanion.isRunning(bundleIDs: ["com.example.a", EdgeDialCompanion.bundleIdentifier, nil]))
-        XCTAssertFalse(EdgeDialCompanion.isRunning(bundleIDs: ["com.example.a", nil]))
+    func testReservedSpotRule() {
+        XCTAssertTrue(EdgeReservedSpot.covers(.right(position: 0.35)))
+        XCTAssertTrue(EdgeReservedSpot.covers(.right(position: 0.5)))
+        XCTAssertTrue(EdgeReservedSpot.covers(.right(position: 0.65)))
+        XCTAssertFalse(EdgeReservedSpot.covers(.right(position: 0.34)))
+        XCTAssertFalse(EdgeReservedSpot.covers(.right(position: 0.66)))
+        XCTAssertFalse(EdgeReservedSpot.covers(.left(position: 0.5)))
+        XCTAssertFalse(EdgeReservedSpot.covers(.notch))
+        XCTAssertTrue(EdgeReservedSpot.hides(.right(position: 0.5), spotClaimed: true))
+        XCTAssertFalse(EdgeReservedSpot.hides(.right(position: 0.5), spotClaimed: false))
+        XCTAssertFalse(EdgeReservedSpot.hides(.right(position: 0.1), spotClaimed: true))
+        XCTAssertTrue(EdgeReservedSpot.isClaimed(infoValues: [nil, true, nil]))
+        XCTAssertTrue(EdgeReservedSpot.isClaimed(infoValues: [NSNumber(value: true)]))
+        XCTAssertFalse(EdgeReservedSpot.isClaimed(infoValues: [nil, false, "YES", NSNumber(value: false)]))
     }
 
     func testVisibilityRules() {
         let on = EdgeConfiguration()
-        XCTAssertTrue(EdgeVisibility.shouldShow(config: on, dialRunning: false, fullScreenActive: false))
-        XCTAssertFalse(EdgeVisibility.shouldShow(config: EdgeConfiguration(enabled: false), dialRunning: false, fullScreenActive: false))
-        XCTAssertFalse(EdgeVisibility.shouldShow(config: on, dialRunning: false, fullScreenActive: true))
-        XCTAssertTrue(EdgeVisibility.shouldShow(config: EdgeConfiguration(hideInFullScreen: false), dialRunning: false, fullScreenActive: true))
-        XCTAssertFalse(EdgeVisibility.shouldShow(config: EdgeConfiguration(placement: .right(position: 0.5)), dialRunning: true, fullScreenActive: false))
-        XCTAssertTrue(EdgeVisibility.shouldShow(config: EdgeConfiguration(placement: .right(position: 0.9)), dialRunning: true, fullScreenActive: false))
+        XCTAssertTrue(EdgeVisibility.shouldShow(config: on, spotClaimed: false, fullScreenActive: false))
+        XCTAssertFalse(EdgeVisibility.shouldShow(config: EdgeConfiguration(enabled: false), spotClaimed: false, fullScreenActive: false))
+        XCTAssertFalse(EdgeVisibility.shouldShow(config: on, spotClaimed: false, fullScreenActive: true))
+        XCTAssertTrue(EdgeVisibility.shouldShow(config: EdgeConfiguration(hideInFullScreen: false), spotClaimed: false, fullScreenActive: true))
+        XCTAssertFalse(EdgeVisibility.shouldShow(config: EdgeConfiguration(placement: .right(position: 0.5)), spotClaimed: true, fullScreenActive: false))
+        XCTAssertTrue(EdgeVisibility.shouldShow(config: EdgeConfiguration(placement: .right(position: 0.9)), spotClaimed: true, fullScreenActive: false))
     }
 
     func testFullScreenDetection() {
