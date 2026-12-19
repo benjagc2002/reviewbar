@@ -68,22 +68,6 @@ struct PopoverView: View {
             }
 
             Spacer()
-
-            if !store.items.isEmpty {
-                let summary = NubSummary.make(from: store.items.map(\.status))
-                HStack(spacing: 8) {
-                    DotBar(
-                        fraction: summary.fraction,
-                        color: palette.ringColor(for: .live),
-                        unlit: palette.ringTrack
-                    )
-                    Text(summary.valueText)
-                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(palette.secondaryText)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(summary.live) of \(summary.total) apps live")
-            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
@@ -106,47 +90,49 @@ struct PopoverView: View {
         } else if store.items.isEmpty {
             emptyStateView(palette: palette)
         } else {
-            let hero = AppReviewSorter.mostRecentlyChanged(in: store.items)
-            let remaining = store.items.filter { $0.id != hero?.id }
+            let rejected = Array(RoadToStore.rejectedItems(in: store.items).prefix(2))
 
             VStack(spacing: 0) {
                 if let error = store.errorMessage {
                     errorBanner(message: error, palette: palette)
                 }
 
-                if let hero {
-                    HeroAppCardView(
-                        item: hero,
-                        iconImage: store.iconImages[hero.bundleID],
-                        palette: palette,
-                        now: now,
-                        isDemoMode: store.isDemoMode
-                    )
-                    .padding(.horizontal, 12)
-                    .padding(.top, 12)
-                    .padding(.bottom, remaining.isEmpty ? 12 : 6)
+                RoadTrackView(items: store.items, palette: palette, now: now)
+
+                ForEach(rejected) { item in
+                    RejectedSectionView(item: item, palette: palette, now: now, isDemoMode: store.isDemoMode)
                 }
 
-                if !remaining.isEmpty {
-                    ScrollView {
-                        LazyVStack(spacing: 2) {
-                            ForEach(remaining) { item in
-                                AppRowView(
-                                    item: item,
-                                    iconImage: store.iconImages[item.bundleID],
-                                    palette: palette,
-                                    now: now,
-                                    isDemoMode: store.isDemoMode
-                                )
+                Rectangle()
+                    .fill(palette.hairline)
+                    .frame(height: 1)
+
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(store.items.enumerated()), id: \.element.id) { index, item in
+                            AppRowView(
+                                item: item,
+                                iconImage: store.iconImages[item.bundleID],
+                                palette: palette,
+                                now: now,
+                                isDemoMode: store.isDemoMode
+                            )
+                            .overlay(alignment: .bottom) {
+                                if index < store.items.count - 1 {
+                                    Rectangle()
+                                        .fill(palette.hairline)
+                                        .frame(height: 1)
+                                        .padding(.leading, 54)
+                                        .padding(.trailing, 10)
+                                }
                             }
                         }
-                        .padding(.horizontal, 6)
-                        .padding(.top, 2)
-                        .padding(.bottom, 8)
                     }
-                    .frame(maxHeight: 320)
-                    .fixedSize(horizontal: false, vertical: remaining.count <= 5)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 4)
                 }
+                .frame(maxHeight: 300)
+                .fixedSize(horizontal: false, vertical: store.items.count <= 6)
             }
         }
     }

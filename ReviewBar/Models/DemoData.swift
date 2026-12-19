@@ -97,6 +97,21 @@ enum DemoData {
                 statusSinceDate: referenceDate.addingTimeInterval(-18 * 60),
                 hasLiveVersion: false,
                 iconURL: nil
+            ),
+            AppReviewItem(
+                id: "demo-meridian", name: "Meridian", bundleID: "com.example.meridian", versionString: "3.2.1",
+                rawState: "READY_FOR_SALE", status: .live, platform: "IOS", releaseType: "AFTER_APPROVAL",
+                statusSinceDate: referenceDate.addingTimeInterval(-3 * 86_400), hasLiveVersion: true, iconURL: nil
+            ),
+            AppReviewItem(
+                id: "demo-kite", name: "Kite", bundleID: "com.example.kite", versionString: "1.4",
+                rawState: "READY_FOR_SALE", status: .live, platform: "IOS", releaseType: "AFTER_APPROVAL",
+                statusSinceDate: referenceDate.addingTimeInterval(-9 * 86_400), hasLiveVersion: true, iconURL: nil
+            ),
+            AppReviewItem(
+                id: "demo-basil", name: "Basil", bundleID: "com.example.basil", versionString: "2.1.3",
+                rawState: "READY_FOR_SALE", status: .live, platform: "MAC_OS", releaseType: "MANUAL",
+                statusSinceDate: referenceDate.addingTimeInterval(-21 * 86_400), hasLiveVersion: true, iconURL: nil
             )
         ]
 

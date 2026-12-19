@@ -183,11 +183,11 @@ final class AppStatusTests: XCTestCase {
         XCTAssertEqual(hero?.id, "b")
     }
 
-    func testDemoDataContainsExpectedFourSortedApps() {
+    func testDemoDataContainsExpectedSortedApps() {
         let demoItems = DemoData.items(referenceDate: Date())
-        XCTAssertEqual(demoItems.map(\.name), ["Orbit Notes", "Lumen", "Fjord", "Tallies"])
-        XCTAssertEqual(demoItems.map(\.versionString), ["1.0", "1.6.5", "2.0", "1.1"])
-        XCTAssertEqual(demoItems.map(\.status), [.rejected, .inReview, .waiting, .ready])
+        XCTAssertEqual(demoItems.map(\.name), ["Orbit Notes", "Lumen", "Fjord", "Tallies", "Meridian", "Kite", "Basil"])
+        XCTAssertEqual(demoItems.map(\.versionString), ["1.0", "1.6.5", "2.0", "1.1", "3.2.1", "1.4", "2.1.3"])
+        XCTAssertEqual(demoItems.map(\.status), [.rejected, .inReview, .waiting, .ready, .live, .live, .live])
     }
 
     private func makeItem(

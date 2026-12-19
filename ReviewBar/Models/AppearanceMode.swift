@@ -147,6 +147,15 @@ struct ThemePalette: Sendable {
         }
     }
 
+    /// Hairline separators and the track line (white ~6% on dark surfaces).
+    var hairline: Color {
+        switch resolved {
+        case .light: Color.black.opacity(0.08)
+        case .dark: Color.white.opacity(0.08)
+        case .glass: Color.white.opacity(0.10)
+        }
+    }
+
     var heroCardBackground: Color {
         switch resolved {
         case .light:
