@@ -239,12 +239,13 @@ struct PopoverView: View {
 
             Spacer()
 
+            let edge = ReviewBarEdge.shared.controller
             FooterIconButton(
-                systemName: store.showEdgeTab ? "eye" : "eye.slash",
-                tooltip: store.showEdgeTab ? "Hide edge tab" : "Show edge tab",
+                systemName: edge.configuration.enabled ? "eye" : "eye.slash",
+                tooltip: edge.configuration.enabled ? "Hide from the screen edge" : "Show at the screen edge",
                 palette: palette
             ) {
-                store.showEdgeTab.toggle()
+                edge.configuration.enabled.toggle()
             }
 
             FooterIconButton(

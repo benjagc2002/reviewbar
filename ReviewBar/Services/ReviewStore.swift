@@ -25,7 +25,6 @@ final class ReviewStore {
         static let pollIntervalMinutes = "reviewbar.pollIntervalMinutes"
         static let notificationsEnabled = "reviewbar.notificationsEnabled"
         static let islandEnabled = "reviewbar.islandEnabled"
-        static let showEdgeTab = "reviewbar.showEdgeTab"
     }
 
     private let keychain: any CredentialsStoring
@@ -81,12 +80,6 @@ final class ReviewStore {
         }
     }
 
-    var showEdgeTab: Bool {
-        didSet {
-            defaults.set(showEdgeTab, forKey: DefaultsKey.showEdgeTab)
-        }
-    }
-
     var menuBarSummary: MenuBarSummary {
         MenuBarSummary.make(from: items)
     }
@@ -127,12 +120,6 @@ final class ReviewStore {
             self.islandEnabled = defaults.bool(forKey: DefaultsKey.islandEnabled)
         } else {
             self.islandEnabled = true
-        }
-
-        if defaults.object(forKey: DefaultsKey.showEdgeTab) != nil {
-            self.showEdgeTab = defaults.bool(forKey: DefaultsKey.showEdgeTab)
-        } else {
-            self.showEdgeTab = true
         }
 
         if isDemoMode {

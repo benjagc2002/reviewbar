@@ -134,8 +134,6 @@ struct SettingsView: View {
                     Toggle("Notify when app status changes", isOn: $store.notificationsEnabled)
 
                     Toggle("Show island on status change", isOn: $store.islandEnabled)
-
-                    Toggle("Show edge tab on the right screen edge", isOn: $store.showEdgeTab)
                 } header: {
                     Text("Polling & Notifications")
                 } footer: {
@@ -143,6 +141,8 @@ struct SettingsView: View {
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
+
+                EdgeSettingsView(controller: ReviewBarEdge.shared.controller)
 
                 Section {
                     Picker("Panel Appearance", selection: $store.appearanceMode) {
@@ -161,7 +161,7 @@ struct SettingsView: View {
             }
             .formStyle(.grouped)
         }
-        .frame(width: 470, height: store.isDemoMode ? 558 : 520)
+        .frame(width: 470, height: store.isDemoMode ? 700 : 660)
         .onAppear {
             loadExistingCredentials()
         }

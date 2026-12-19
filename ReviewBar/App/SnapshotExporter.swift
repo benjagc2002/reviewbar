@@ -38,29 +38,72 @@ enum SnapshotExporter {
             to: output.appendingPathComponent("island.png")
         )
 
-        let demoSummary = NubSummary.make(from: DemoData.items().map(\.status))
-        let flight = NubSummary.make(from: [.live, .live, .live, .inReview, .waiting])
-        let allLive = NubSummary.make(from: [.live, .live, .live, .live])
-        let variants: [(String, Bool, NubSummary)] = [
-            ("edge-nub-collapsed", false, flight),
-            ("edge-nub-collapsed-rejected", false, demoSummary),
-            ("edge-nub-open", true, flight),
-            ("edge-nub-open-rejected", true, demoSummary),
-            ("edge-nub-open-green", true, allLive)
-        ]
-        for (name, isOpen, summary) in variants {
-            render(
-                view: NubSnapshotCanvas(open: isOpen, summary: summary).environment(\.colorScheme, .dark).fixedSize(),
-                appearance: .darkAqua,
-                backgroundColor: .clear,
-                to: output.appendingPathComponent("\(name).png")
-            )
-        }
+        exportEdgeKit(to: output.appendingPathComponent("edgekit", isDirectory: true))
 
         exit(0)
     }
 
-    private static func render<V: View>(
+    /// EdgeKit: every shape kind open and collapsed (notch with and without a real notch, a corner, a drawer)
+    /// and the settings section in English and Spanish.
+    static func exportEdgeKit(to dir: URL) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let suite = UserDefaults(suiteName: "reviewbar.snapshot.edge") ?? .standard
+        let store = ReviewStore(defaults: suite, isDemoMode: true)
+        let content: EdgeContentBuilder = { kind, size in
+            AnyView(ReviewBarEdgeContent(store: store, kind: kind, size: size))
+        }
+        let frame = CGRect(x: 0, y: 0, width: 900, height: 560)
+        let plain = EdgeScreen(frame: frame, visibleFrame: CGRect(x: 0, y: 70, width: 900, height: 466))
+        let notched = EdgeScreen(frame: frame, visibleFrame: CGRect(x: 0, y: 70, width: 900, height: 458),
+                                 notch: EdgeNotch(width: 200, height: 32))
+        let yellow = ReviewSummary.brandYellow
+        let cases: [(String, EdgeScreen, EdgePlacement, EdgeSize, Bool)] = [
+            ("notch-real", notched, .notch, .medium, false),
+            ("notch-none", plain, .notch, .medium, false),
+            ("corner-bottomLeft", plain, .bottomLeft, .medium, false),
+            ("drawer-left", plain, .left(position: 0.4), .medium, false),
+            ("corner-topRight", plain, .topRight, .small, false),
+            ("drawer-bottom", plain, .bottom(position: 0.5), .large, false),
+            ("drawer-right", plain, .right(position: 0.2), .small, false),
+        ]
+        for (name, screen, placement, size, attention) in cases {
+            for isOpen in [true, false] {
+                let scene = EdgePreviewScene(screen: screen, placement: placement, size: size, open: isOpen,
+                                             accent: yellow, needsAttention: attention, content: content)
+                render(view: scene.environment(\.colorScheme, .dark).fixedSize(), appearance: .darkAqua,
+                       backgroundColor: .clear, to: dir.appendingPathComponent("\(name)-\(isOpen ? "open" : "collapsed").png"))
+            }
+        }
+        // Attention: the hint turns red.
+        render(view: EdgePreviewScene(screen: notched, placement: .notch, open: false, accent: yellow,
+                                      needsAttention: true, content: content).fixedSize(),
+               appearance: .darkAqua, backgroundColor: .clear, to: dir.appendingPathComponent("notch-real-collapsed-attention.png"))
+
+        // Settings section, EN and ES.
+        for (code, bundle) in [("en", Bundle.main.path(forResource: "en", ofType: "lproj")),
+                               ("es", Bundle.main.path(forResource: "es", ofType: "lproj"))] {
+            if let bundle, let b = Bundle(path: bundle) { EdgeL10n.bundle = b }
+            for (variant, config, warnings) in settingsVariants() {
+                let view = EdgeSettingsSnapshot(configuration: config, warnings: warnings, accent: yellow)
+                    .environment(\.colorScheme, .dark).fixedSize()
+                render(view: view, appearance: .darkAqua, backgroundColor: NSColor(white: 0.16, alpha: 1),
+                       to: dir.appendingPathComponent("settings-\(variant)-\(code).png"))
+            }
+        }
+        EdgeL10n.bundle = .main
+    }
+
+    private static func settingsVariants() -> [(String, EdgeConfiguration, [EdgeWarning])] {
+        [
+            ("notch", EdgeConfiguration(), []),
+            ("corner-warnings", EdgeConfiguration(placement: .bottomLeft, size: .large, display: .named("Studio Display")),
+             [.hotCorner(.bottomLeft), .dockAutohide(.bottom)]),
+            ("edge-dial", EdgeConfiguration(placement: .right(position: 0.5), size: .small, display: .pointer),
+             [.dialOccupies]),
+        ]
+    }
+
+    static func render<V: View>(
         view: V,
         appearance: NSAppearance.Name,
         backgroundColor: NSColor,
@@ -134,21 +177,25 @@ private struct IslandSnapshotCanvas: View {
     }
 }
 
-/// The nub on a stand-in wallpaper, right edge = screen edge.
-private struct NubSnapshotCanvas: View {
-    let open: Bool
-    let summary: NubSummary
+
+/// The settings section inside a grouped form, as it sits in the Settings window.
+private struct EdgeSettingsSnapshot: View {
+    @State var configuration: EdgeConfiguration
+    let warnings: [EdgeWarning]
+    let accent: Color
+
+    init(configuration: EdgeConfiguration, warnings: [EdgeWarning], accent: Color) {
+        _configuration = State(initialValue: configuration)
+        self.warnings = warnings
+        self.accent = accent
+    }
 
     var body: some View {
-        ZStack(alignment: .trailing) {
-            LinearGradient(
-                colors: [Color(hex: 0x6A3550), Color(hex: 0x2B3F6E), Color(hex: 0x1D5560)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            EdgeNubBody(open: open ? 1 : 0, hovering: open, summary: summary, reduceMotion: true, liveGlass: false)
-                .frame(width: NubMetrics.windowSize.width, height: NubMetrics.windowSize.height)
+        Form {
+            EdgeSettingsSection(configuration: $configuration, warnings: warnings,
+                                displayNames: ["Built-in Retina Display", "Studio Display"], accent: accent)
         }
-        .frame(width: 300, height: NubMetrics.windowSize.height)
+        .formStyle(.grouped)
+        .frame(width: 470, height: 560)
     }
 }

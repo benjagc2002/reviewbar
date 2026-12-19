@@ -11,7 +11,7 @@ struct ReviewBarApp: App {
         let store = ReviewStore(islandPresenter: IslandWindowController.shared)
         _store = State(initialValue: store)
         Task { @MainActor in
-            EdgeNubController.shared.start(store: store)
+            ReviewBarEdge.shared.start(store: store)
         }
 
         if DemoData.isDemoLaunch() && DemoData.isIslandDemoLaunch() {

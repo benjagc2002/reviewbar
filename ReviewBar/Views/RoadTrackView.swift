@@ -11,7 +11,7 @@ struct RoadTrackView: View {
     private var rows: [TrackRow] { RoadToStore.rows(from: items) }
 
     var body: some View {
-        let summary = NubSummary.make(from: items.map(\.status))
+        let summary = ReviewSummary.make(from: items.map(\.status))
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Road to the store")
