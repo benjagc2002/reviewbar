@@ -349,15 +349,26 @@ final class EdgeKitTests: XCTestCase {
     }
 
     func testFullScreenDetection() {
-        let plain = EdgeScreen(frame: frame, visibleFrame: frame)                       // menu bar hidden
-        let withBar = EdgeScreen(frame: frame, visibleFrame: CGRect(x: 0, y: 0, width: 1600, height: 976))
+        let plain = EdgeScreen(frame: frame, visibleFrame: frame)
         let fullWindow = [CGRect(x: 0, y: 0, width: 1600, height: 1000)]
-        XCTAssertTrue(EdgeFullScreen.isFullScreen(screen: plain, windowBounds: fullWindow))
-        XCTAssertFalse(EdgeFullScreen.isFullScreen(screen: withBar, windowBounds: fullWindow))
-        XCTAssertFalse(EdgeFullScreen.isFullScreen(screen: plain, windowBounds: [CGRect(x: 100, y: 100, width: 800, height: 600)]))
-        XCTAssertFalse(EdgeFullScreen.isFullScreen(screen: plain, windowBounds: []))
+        XCTAssertTrue(EdgeFullScreen.isFullScreen(screen: plain, windowBounds: fullWindow, menuBarOnScreen: false))
+        XCTAssertFalse(EdgeFullScreen.isFullScreen(screen: plain, windowBounds: fullWindow, menuBarOnScreen: true))
+        XCTAssertFalse(EdgeFullScreen.isFullScreen(screen: plain, windowBounds: [CGRect(x: 100, y: 100, width: 800, height: 600)], menuBarOnScreen: false))
+        XCTAssertFalse(EdgeFullScreen.isFullScreen(screen: plain, windowBounds: [], menuBarOnScreen: false))
+        // Notched Mac: a zoomed window fills everything below the notch-height menu bar — NOT full screen.
         let notched = EdgeScreen(frame: frame, visibleFrame: CGRect(x: 0, y: 0, width: 1600, height: 968), notch: EdgeNotch(width: 200, height: 32))
-        XCTAssertTrue(EdgeFullScreen.isFullScreen(screen: notched, windowBounds: [CGRect(x: 0, y: 0, width: 1600, height: 968)]))
+        let zoomed = [CGRect(x: 0, y: 0, width: 1600, height: 968)]
+        XCTAssertFalse(EdgeFullScreen.isFullScreen(screen: notched, windowBounds: zoomed, menuBarOnScreen: true))
+        XCTAssertTrue(EdgeFullScreen.isFullScreen(screen: notched, windowBounds: zoomed, menuBarOnScreen: false))
+    }
+
+    func testMenuBarVisibleDetection() {
+        let screen = EdgeScreen(frame: frame, visibleFrame: frame)
+        let bar = (layer: 24, bounds: CGRect(x: 0, y: 968, width: 1600, height: 32))
+        XCTAssertTrue(EdgeFullScreen.menuBarVisible(on: screen, windows: [bar], menuLayer: 24))
+        XCTAssertFalse(EdgeFullScreen.menuBarVisible(on: screen, windows: [(layer: 0, bounds: bar.bounds)], menuLayer: 24))
+        XCTAssertFalse(EdgeFullScreen.menuBarVisible(on: screen, windows: [(layer: 24, bounds: CGRect(x: 0, y: 500, width: 1600, height: 32))], menuLayer: 24))
+        XCTAssertFalse(EdgeFullScreen.menuBarVisible(on: screen, windows: [], menuLayer: 24))
     }
 
     func testDisplayResolution() {
