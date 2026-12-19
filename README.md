@@ -85,6 +85,16 @@ You can also open the generated `ReviewBar.xcodeproj` in Xcode and run the `Revi
 5. Copy the **Issuer ID** (shown at the top of the Integrations page) and the new **Key ID**, and download the `.p8` private key file (Apple only allows downloading it once).
 6. Open ReviewBar from the menu bar → **Settings**, enter your Issuer ID and Key ID, choose the `.p8` file, click **Test Connection**, and click **Save**.
 
+## Headless refresh
+
+Refresh the status file without opening any UI (no window, notch island, edge panel or menu-bar item, and no notifications), e.g. from a script or another tool that reads it:
+
+```bash
+/path/to/ReviewBar.app/Contents/MacOS/ReviewBar -refreshStatus
+```
+
+It loads your App Store Connect key from the Keychain, fetches the current review states, writes `~/Library/Application Support/ReviewBar/status.json` (app names, versions and status labels only) and exits. Exit code `0` = refreshed, `1` = no credentials saved or the fetch failed (the previous file is left untouched).
+
 ## Privacy
 
 - **Keychain only** — your Issuer ID, Key ID, and `.p8` private key are stored exclusively in your local macOS Keychain (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`). ReviewBar never writes credentials to `UserDefaults`, plain-text files, or logs.

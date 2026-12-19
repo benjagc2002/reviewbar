@@ -6,6 +6,7 @@ struct ReviewBarApp: App {
 
     init() {
         CredentialsImporter.runIfRequested()
+        HeadlessRefresh.runIfRequested()
         SnapshotExporter.runIfRequested()
 
         let store = ReviewStore(islandPresenter: IslandWindowController.shared)

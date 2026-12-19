@@ -33,7 +33,9 @@ final class ReviewStore {
     private let statePersistence: StatePersistence
     private let notifier: any StatusNotifying
     private let islandPresenter: (any IslandPresenting)?
+    private let companionExport: CompanionExport
     private let defaults: UserDefaults
+    private let startBackgroundWork: Bool
 
     private var pollingTask: Task<Void, Never>?
     private var wakeObserverTask: Task<Void, Never>?
@@ -47,6 +49,15 @@ final class ReviewStore {
     var lastUpdated: Date?
     var errorMessage: String?
     var isConfigured: Bool = false
+
+    /// How the last `refresh` ended; the headless `-refreshStatus` mode maps it to an exit code.
+    enum RefreshOutcome: Equatable, Sendable {
+        case none
+        case succeeded
+        case noCredentials
+        case failed
+    }
+    private(set) var lastRefreshOutcome: RefreshOutcome = .none
 
     var appearanceMode: AppearanceMode {
         didSet {
@@ -91,8 +102,10 @@ final class ReviewStore {
         statePersistence: StatePersistence = StatePersistence(),
         notifier: any StatusNotifying = UserNotificationService(),
         islandPresenter: (any IslandPresenting)? = nil,
+        companionExport: CompanionExport = CompanionExport(),
         defaults: UserDefaults = .standard,
-        isDemoMode: Bool = DemoData.isDemoLaunch()
+        isDemoMode: Bool = DemoData.isDemoLaunch(),
+        startBackgroundWork: Bool = true
     ) {
         self.keychain = keychain
         self.client = client
@@ -100,8 +113,10 @@ final class ReviewStore {
         self.statePersistence = statePersistence
         self.notifier = notifier
         self.islandPresenter = islandPresenter
+        self.companionExport = companionExport
         self.defaults = defaults
         self.isDemoMode = isDemoMode
+        self.startBackgroundWork = startBackgroundWork
 
         let savedAppearance = defaults.string(forKey: DefaultsKey.appearanceMode)
             .flatMap(AppearanceMode.init(rawValue:)) ?? .automatic
@@ -209,10 +224,12 @@ final class ReviewStore {
             credentials = try keychain.load()
         } catch {
             errorMessage = error.localizedDescription
+            lastRefreshOutcome = .failed
             return
         }
 
         guard let credentials, credentials.isComplete else {
+            lastRefreshOutcome = .noCredentials
             isConfigured = false
             items = []
             return
@@ -235,7 +252,8 @@ final class ReviewStore {
             items = result.enrichedItems
             lastUpdated = Date()
             errorMessage = nil
-            try? CompanionExport().write(result.enrichedItems)
+            lastRefreshOutcome = .succeeded
+            try? companionExport.write(result.enrichedItems)
 
             if notificationsEnabled && !result.events.isEmpty {
                 await notifier.notify(events: result.events)
@@ -257,10 +275,13 @@ final class ReviewStore {
                 )
             }
 
-            fetchIconsForLiveApps(result.enrichedItems)
+            if startBackgroundWork {
+                fetchIconsForLiveApps(result.enrichedItems)
+            }
         } catch {
             Self.logger.error("Refresh failed: \(error.localizedDescription, privacy: .public)")
             errorMessage = error.localizedDescription
+            lastRefreshOutcome = .failed
         }
     }
 
@@ -268,6 +289,7 @@ final class ReviewStore {
         let existing = loadSavedCredentials()
         isConfigured = existing?.isComplete == true
 
+        guard startBackgroundWork else { return }
         startWakeObserver()
 
         if isConfigured {
