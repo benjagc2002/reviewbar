@@ -5,6 +5,7 @@ struct ReviewBarApp: App {
     @State private var store = ReviewStore()
 
     init() {
+        CredentialsImporter.runIfRequested()
         SnapshotExporter.runIfRequested()
     }
 
