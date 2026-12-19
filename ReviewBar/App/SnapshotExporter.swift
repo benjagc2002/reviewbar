@@ -74,6 +74,19 @@ enum SnapshotExporter {
                        backgroundColor: .clear, to: dir.appendingPathComponent("\(name)-\(isOpen ? "open" : "collapsed").png"))
             }
         }
+        // `-edgeAnimation YES`: the hover loop as numbered frames for the README GIF.
+        if UserDefaults.standard.bool(forKey: "edgeAnimation") {
+            let anim = dir.appendingPathComponent("anim", isDirectory: true)
+            try? FileManager.default.createDirectory(at: anim, withIntermediateDirectories: true)
+            for (i, f) in EdgeDemoAnimation.frames().enumerated() {
+                let url = anim.appendingPathComponent(String(format: "frame-%03d.png", i))
+                let scene = EdgePreviewScene(screen: notched, placement: .notch, open: false, accent: yellow,
+                                             content: content, amount: f.amount, pointerTravel: f.travel,
+                                             pointerRest: CGPoint(x: 600, y: 250))
+                render(view: scene.environment(\.colorScheme, .dark).fixedSize(), appearance: .darkAqua,
+                       backgroundColor: .clear, to: url)
+            }
+        }
         // Attention: the hint turns red.
         render(view: EdgePreviewScene(screen: notched, placement: .notch, open: false, accent: yellow,
                                       needsAttention: true, content: content).fixedSize(),

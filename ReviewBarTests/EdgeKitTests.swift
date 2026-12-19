@@ -427,4 +427,23 @@ final class EdgeKitTests: XCTestCase {
         let files = try FileManager.default.contentsOfDirectory(atPath: dir).filter { $0.hasSuffix(".png") }
         XCTAssertGreaterThanOrEqual(files.count, 20)
     }
+
+    // MARK: Demo animation (README GIF)
+
+    func testDemoSpringSettlesAndOvershoots() {
+        XCTAssertEqual(EdgeDemoAnimation.spring(0, response: 0.42, damping: 0.74), 0)
+        XCTAssertEqual(EdgeDemoAnimation.spring(3, response: 0.42, damping: 0.74), 1, accuracy: 0.001)
+        let peak = stride(from: 0.0, to: 1.0, by: 0.01).map { EdgeDemoAnimation.spring($0, response: 0.42, damping: 0.74) }.max() ?? 0
+        XCTAssertGreaterThan(peak, 1)   // underdamped: a small overshoot, like the live spring
+    }
+
+    func testDemoTimelineOpensThenCloses() {
+        let frames = EdgeDemoAnimation.frames(fps: 30)
+        XCTAssertEqual(frames.count, 150)
+        XCTAssertEqual(frames.first, EdgeDemoAnimation.Frame(amount: 0, travel: 0))
+        XCTAssertGreaterThan(frames[75].amount, 0.95)   // 2.5 s: open, pointer on the hint
+        XCTAssertEqual(frames[75].travel, 1)
+        XCTAssertLessThan(frames.last!.amount, 0.02)    // closed again before the loop restarts
+        XCTAssertEqual(frames.last!.travel, 0, accuracy: 0.001)
+    }
 }

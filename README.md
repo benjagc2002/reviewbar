@@ -6,6 +6,8 @@ Built with Swift 6 and SwiftUI. No Electron, no background helper daemons, and z
 
 **[⬇ Download ReviewBar for macOS](https://github.com/benjagc2002/reviewbar/releases/latest/download/ReviewBar.dmg)** — signed and notarized by Apple, macOS 14 Sonoma or later. Open the disk image and drag ReviewBar to Applications. Or with Homebrew: `brew tap benjagc2002/tap && brew trust benjagc2002/tap && brew install --cask reviewbar`.
 
+<p align="center"><img src="docs/edge-demo.gif" width="480" alt="Pointing at the notch drops ReviewBar open"></p>
+
 ## Features
 
 - **Menu bar status at a glance** — displays an SF Symbol and compact status text (e.g. `1 in review`, `Waiting`, `1 rejected`), or stays quiet with just an icon when everything is live.
