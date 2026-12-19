@@ -4,7 +4,7 @@ A minimal, native macOS menu bar app that shows the App Store review status of y
 
 Built with Swift 6 and SwiftUI. No Electron, no background helper daemons, and zero third-party dependencies.
 
-**[⬇ Download ReviewBar for macOS](https://github.com/benjagc2002/reviewbar/releases/latest/download/ReviewBar.dmg)** — signed and notarized by Apple, macOS 14 Sonoma or later. Open the disk image and drag ReviewBar to Applications.
+**[⬇ Download ReviewBar for macOS](https://github.com/benjagc2002/reviewbar/releases/latest/download/ReviewBar.dmg)** — signed and notarized by Apple, macOS 14 Sonoma or later. Open the disk image and drag ReviewBar to Applications. Or with Homebrew: `brew tap benjagc2002/tap && brew trust benjagc2002/tap && brew install --cask reviewbar`.
 
 ## Features
 
